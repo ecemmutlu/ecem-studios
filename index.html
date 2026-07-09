@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECEM STUDIOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#0f1420;color:#f0efe8;
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:0 0 40px;}
+.hero{width:100%;background:linear-gradient(180deg,#161d2e 0%,#0f1420 100%);
+  padding:46px 24px 34px;text-align:center;}
+.play-badge{color:#6aaa64;font-size:30px;line-height:1;margin-bottom:14px;}
+h1{font-family:'Audiowide',cursive;font-size:30px;letter-spacing:2px;margin:0;
+  color:#f0efe8;font-weight:400;}
+h1 .gold{color:#c9b458;}
+.rule{width:44px;height:3px;background:#6aaa64;margin:18px auto 0;border-radius:2px;}
+.wrap{width:100%;max-width:460px;padding:22px 20px 0;}
+.section-label{color:#5a6478;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  margin:6px 4px 14px;}
+.card{background:#1a2130;border:1px solid #2a3446;border-radius:14px;padding:18px;
+  margin-bottom:14px;display:flex;align-items:center;gap:16px;cursor:pointer;
+  text-decoration:none;color:inherit;transition:transform .12s,border-color .12s,background .12s;}
+.card:hover{transform:translateY(-2px);border-color:#6aaa64;background:#1e2636;}
+.card:active{transform:scale(.99);}
+.ico{width:60px;height:60px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;font-size:30px;}
+.ico.mert{background:#5b8dd6;}
+.ico.mertle{background:#6aaa64;font-size:28px;font-weight:800;color:#fff;}
+.card .title{font-size:18px;font-weight:700;margin-bottom:3px;}
+.card .desc{color:#8a94a6;font-size:12.5px;}
+.play{color:#6aaa64;font-size:24px;margin-left:auto;}
+.soon{background:#141a26;border:1px dashed #2a3446;opacity:.5;cursor:default;}
+.soon:hover{transform:none;border-color:#2a3446;background:#141a26;}
+.soon .ico{background:#2a3446;color:#c9b458;font-size:26px;}
+.soon .title{color:#c9b458;font-size:15px;}
+footer{margin-top:26px;color:#5a6478;font-size:11px;letter-spacing:1px;text-align:center;}
+footer .heart{color:#6aaa64;}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="play-badge">▶</div>
+  <h1>ECEM <span class="gold">STUDIOS</span></h1>
+  <div class="rule"></div>
+</div>
+
+<div class="wrap">
+  <div class="section-label">Oyunlar</div>
+
+  <a class="card" href="super-merto.html">
+    <div class="ico mert">🎮</div>
+    <div>
+      <div class="title">SUPER MERTO</div>
+      <div class="desc">The Coffee Rush · platform oyunu</div>
+    </div>
+    <div class="play">▶</div>
+  </a>
+
+  <a class="card" href="mertle.html">
+    <div class="ico mertle">M</div>
+    <div>
+      <div class="title">MERTLE</div>
+      <div class="desc">kelime tahmin oyunu</div>
+    </div>
+    <div class="play">▶</div>
+  </a>
+
+  <div class="card soon">
+    <div class="ico">＋</div>
+    <div>
+      <div class="title">Yeni oyun geliyor…</div>
+      <div class="desc">bu alan büyümeye devam edecek</div>
+    </div>
+  </div>
+</div>
+
+<footer>ECEM STUDIOS · 2026 · made with <span class="heart">♥</span> for Mert</footer>
+</body>
+</html>

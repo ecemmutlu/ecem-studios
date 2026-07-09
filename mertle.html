@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERTLE</title>
+<style>
+:root{
+  --green:#6aaa64; --yellow:#c9b458; --grey:#787c7e;
+  --light:#d3d6da; --dark:#1a1a1b; --key:#d3d6da; --keytext:#1a1a1b;
+  --border:#d3d6da; --bg:#ffffff; --text:#1a1a1b;
+}
+*{box-sizing:border-box; margin:0; padding:0; font-family:'Helvetica Neue',Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent; user-select:none;}
+html,body{height:100%;}
+body{background:var(--bg); color:var(--text); display:flex; flex-direction:column;
+  align-items:center; min-height:100dvh;}
+header{width:100%; max-width:500px; border-bottom:1px solid var(--border);
+  padding:8px 0; text-align:center; position:relative;}
+.logo{display:inline-flex; gap:5px;}
+.logo span{width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:800; font-size:22px; border-radius:4px;}
+.subtitle{font-size:11px; letter-spacing:.5px; color:var(--grey); margin-top:3px; text-transform:uppercase;}
+main{flex:1; display:flex; flex-direction:column; justify-content:space-between;
+  width:100%; max-width:500px; padding:10px 0;}
+#board-wrap{display:flex; justify-content:center; align-items:center; flex:1;}
+#board{display:grid; grid-template-rows:repeat(6,1fr); gap:5px; padding:10px;}
+.row{display:grid; grid-template-columns:repeat(5,1fr); gap:5px;}
+.tile{width:58px; height:58px; border:2px solid var(--border); display:flex;
+  align-items:center; justify-content:center; font-size:30px; font-weight:700;
+  text-transform:uppercase; color:var(--text); transition:transform .1s;}
+.tile.filled{border-color:#878a8c; animation:pop .1s;}
+.tile.green{background:var(--green); border-color:var(--green); color:#fff;}
+.tile.yellow{background:var(--yellow); border-color:var(--yellow); color:#fff;}
+.tile.grey{background:var(--grey); border-color:var(--grey); color:#fff;}
+.tile.reveal{animation:flip .5s ease forwards;}
+@keyframes pop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(-90deg)}100%{transform:rotateX(0)}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.row.shake{animation:shake .5s;}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px)}60%{transform:translateY(-8px)}}
+.tile.win{animation:bounce .6s;}
+#keyboard{display:flex; flex-direction:column; gap:6px; padding:6px 4px 12px;}
+.krow{display:flex; gap:5px; justify-content:center;}
+.key{height:52px; min-width:30px; flex:1; border:0; border-radius:4px; background:var(--key);
+  color:var(--keytext); font-weight:700; font-size:13px; text-transform:uppercase; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;}
+.key.wide{flex:1.5; font-size:11px;}
+.key.green{background:var(--green); color:#fff;} .key.yellow{background:var(--yellow); color:#fff;}
+.key.grey{background:var(--grey); color:#fff;}
+.key:active{opacity:.7;}
+#toast{position:fixed; top:80px; left:50%; transform:translateX(-50%); background:var(--dark);
+  color:#fff; padding:12px 20px; border-radius:6px; font-weight:600; font-size:14px;
+  opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; text-align:center;}
+#toast.show{opacity:1;}
+/* ---- landing screen ---- */
+#landing{position:fixed; inset:0; background:#fff; z-index:40; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;}
+#landing.hide{display:none;}
+#landing .biglogo{display:inline-flex; gap:6px; margin-bottom:8px;}
+#landing .biglogo span{width:48px; height:48px; display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:800; font-size:30px; border-radius:5px;}
+#landing h1{font-size:34px; font-weight:800; letter-spacing:1px; margin:14px 0 4px;}
+#landing .tag{font-size:16px; color:#555; margin-bottom:4px;}
+#landing .tag2{font-size:14px; color:#888; margin-bottom:24px;}
+#landing .example{display:flex; gap:5px; margin:16px 0;}
+#landing .example .tile{width:42px;height:42px;font-size:22px;}
+#landing .howto{font-size:13px; color:#555; max-width:320px; line-height:1.7; margin-bottom:8px;}
+.playbtn{margin-top:20px; background:var(--dark); color:#fff; border:0; padding:15px 46px;
+  border-radius:30px; font-size:17px; font-weight:700; cursor:pointer; letter-spacing:.5px;}
+.playbtn:active{opacity:.8;}
+.hearts{font-size:20px; margin-top:18px; letter-spacing:6px;}
+#modal{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none;
+  align-items:center; justify-content:center; z-index:30;}
+#modal.show{display:flex;}
+.card{background:#fff; border-radius:12px; padding:28px 26px; max-width:340px; text-align:center;
+  box-shadow:0 8px 30px rgba(0,0,0,.3);}
+.card h2{font-size:22px; margin-bottom:8px;}
+.card p{color:#555; font-size:14px; margin-bottom:6px; line-height:1.5;}
+.card .word{font-size:28px; font-weight:800; letter-spacing:4px; color:var(--green); margin:10px 0;}
+.card button{margin-top:16px; background:var(--green); color:#fff; border:0; padding:12px 26px;
+  border-radius:24px; font-size:15px; font-weight:700; cursor:pointer;}
+@media (max-width:360px){.tile{width:50px;height:50px;font-size:26px;} .logo span{width:30px;height:30px;font-size:19px;}}
+</style>
+</head>
+<body>
+<style id="home-back">
+#home-back-link{position:fixed;top:10px;left:12px;z-index:9999;background:rgba(20,26,38,.85);
+color:#c9b458;text-decoration:none;font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;
+font-weight:700;padding:7px 12px;border-radius:20px;border:1px solid #2a3446;letter-spacing:.5px;}
+#home-back-link:hover{background:#1e2636;color:#6aaa64;}
+</style>
+<a id="home-back-link" href="index.html">← ECEM STUDIOS</a>
+<div id="landing">
+  <div class="biglogo" id="biglogo"></div>
+  <h1>MERTLE</h1>
+  <div class="tag">Mert's Word Game</div>
+  <div class="tag2">Get 6 chances to guess a 5-letter word</div>
+  <div class="howto">
+    Each guess must be a valid 5-letter word.<br>
+    The colour of the tiles shows how close you are:
+  </div>
+  <div class="example" id="ex1"></div>
+  <div class="howto" style="margin-top:0;">
+    <b style="color:var(--green)">Green</b> = right letter, right spot &nbsp;·&nbsp;
+    <b style="color:var(--yellow)">Yellow</b> = right letter, wrong spot &nbsp;·&nbsp;
+    <b style="color:var(--grey)">Grey</b> = not in the word
+  </div>
+  <button class="playbtn" id="playbtn">Play</button>
+  <div class="hearts">💚 💛</div>
+</div>
+<header>
+  <div class="logo" id="logo"></div>
+  <div class="subtitle">Mert's Word Game</div>
+</header>
+<main>
+  <div id="board-wrap"><div id="board"></div></div>
+  <div id="keyboard"></div>
+</main>
+<div id="toast"></div>
+<div id="modal"><div class="card" id="card"></div></div>
+
+<script>
+"use strict";
+// ---- MERTLE logo (Wordle-style coloured tiles spelling MERTLE) ----
+const LOGO = [['M','var(--grey)'],['E','var(--yellow)'],['R','var(--green)'],
+              ['T','var(--grey)'],['L','var(--green)'],['E','var(--yellow)']];
+const logoEl = document.getElementById('logo');
+LOGO.forEach(([ch,col])=>{ const s=document.createElement('span'); s.textContent=ch;
+  s.style.background=col; logoEl.appendChild(s); });
+
+// big logo on landing
+const bigEl = document.getElementById('biglogo');
+LOGO.forEach(([ch,col])=>{ const s=document.createElement('span'); s.textContent=ch;
+  s.style.background=col; bigEl.appendChild(s); });
+
+// example row on landing: M(green) E R T(yellow) with rest grey — illustrative
+const ex1 = document.getElementById('ex1');
+[['H','green'],['E','grey'],['A','yellow'],['R','grey'],['T','grey']].forEach(([ch,st])=>{
+  const t=document.createElement('div'); t.className='tile '+st; t.textContent=ch; ex1.appendChild(t);
+});
+
+// Play button -> hide landing
+document.getElementById('playbtn').addEventListener('click',()=>{
+  document.getElementById('landing').classList.add('hide');
+});
+
+// ---- game config ----
+const ANSWER = 'HUBBY';
+const WORD_LEN = 5, MAX_ROWS = 6;
+// accepted guesses: a compact common-5-letter list + guarantee the answer & themey words
+const WORDS = new Set(('hubby happy heart house sweet dream loves candy honey coral crane slate '+
+'about above alarm alien alive alone angel angle apple april apron arena argue arise armor '+
+'baker beach beard beast begin being below bench berry bible bingo black blame blank blast '+
+'bless blind block blood board boost booth bound brain brand brave bread break breed brick '+
+'bride brief bring broad broke brown brush build built bunch burst cabin cable candy cargo '+
+'carry catch cause chain chair chalk charm chart chase cheap check chess chest chief child '+
+'chill china choir chose chunk claim clash class clean clear click cliff climb clock close '+
+'cloth cloud clown coach coast could count court cover crack craft crash crazy cream crime '+
+'crisp cross crowd crown crumb curve daily dairy dance dated dealt death debut delay depth '+
+'diary dirty dozen draft drain drama drank drawn dream dress dried drill drink drive drove '+
+'eager eagle early earth eight elder elect elite empty enemy enjoy enter entry equal error '+
+'essay event every exact exist extra faith false fancy fault favor feast fence ferry fever '+
+'field fiery fifth fifty fight final first fixed flame flash fleet flesh float flock flood '+
+'floor flour fluid focus force forth forty forum found frame frank fraud fresh front frost '+
+'fruit fully funny giant given gives glass globe glory glove going grace grade grain grand '+
+'grant grape graph grass grave great green greet grief gross group grown guard guess guest '+
+'guide happy harsh heart heavy hello hobby honey horse hotel house human humor hurry ideal '+
+'image imply index inner input issue joint judge juice known label labor lance large laser '+
+'later laugh layer learn lease least leave legal lemon level light limit lived liver local '+
+'logic loose lorry loved lover lower loyal lucky lunch lying magic major maker march match '+
+'maybe mayor meant medal media mercy merit metal meter midst might minor mixed model moist '+
+'money month moral motor mount mouse mouth movie music naked nerve never newly night noble '+
+'noise north noted novel nurse ocean offer often onion order other ought paint panel paper '+
+'party paste patch pause peace pearl phase phone photo piano piece pilot pinch pitch place '+
+'plain plane plant plate plaza pluck point porch pound power press price pride prime print '+
+'prior prize probe proof proud prove pulse punch pupil purse queen quick quiet quite radio '+
+'raise rally range rapid ratio reach react ready realm rebel refer relax reply rider ridge '+
+'rifle right rigid rival river roast robot rocky roman rough round route royal rugby ruler '+
+'rural sadly saint salad sales sauce scale scare scene scent scope score sense serve seven '+
+'shade shake shall shame shape share sharp sheep sheet shelf shell shift shine shirt shock '+
+'shoot shore short shown sight silly since sixth sixty skill skirt slate sleep slice slide '+
+'slope small smart smell smile smoke snake solar solid sorry sound south space spare speak '+
+'speed spell spend spent spice spike spill spine split spoke sport spray squad staff stage '+
+'stair stake stand stare stark start state steam steel steep steer stern stick stiff still '+
+'stock stone stood stool store storm story stove strap straw strip stuck study stuff style '+
+'sugar suite super sweet swift swing sword table taken taste teach teeth tempo tenth terms '+
+'thank theft their theme there these thick thief thing think third those three threw throw '+
+'thumb tiger tight tired title toast today token tooth topic total touch tough tower trace '+
+'track trade trail train trait tread treat trend trial tribe trick tried tries truck truly '+
+'trunk trust truth twice twist ultra uncle under union unite unity until upper upset urban '+
+'usage usual valid value video virus visit vital vocal voice waste watch water weary weigh '+
+'weird whale wheat wheel where which while white whole whose widow width witch woman world '+
+'worry worse worst worth would wound wreck wrist write wrong yield young youth').split(/\s+/));
+WORDS.add(ANSWER.toLowerCase());
+
+let curRow=0, curCol=0, gameOver=false;
+let grid = Array.from({length:MAX_ROWS},()=>Array(WORD_LEN).fill(''));
+const keyState = {}; // letter -> best state
+
+const board=document.getElementById('board');
+const tiles=[];
+for(let r=0;r<MAX_ROWS;r++){
+  const row=document.createElement('div'); row.className='row'; row.dataset.r=r;
+  const tr=[];
+  for(let c=0;c<WORD_LEN;c++){
+    const t=document.createElement('div'); t.className='tile'; row.appendChild(t); tr.push(t);
+  }
+  board.appendChild(row); tiles.push(tr);
+}
+
+const KB=[['q','w','e','r','t','y','u','i','o','p'],
+          ['a','s','d','f','g','h','j','k','l'],
+          ['enter','z','x','c','v','b','n','m','back']];
+const kb=document.getElementById('keyboard'); const keyEls={};
+KB.forEach(rowk=>{
+  const kr=document.createElement('div'); kr.className='krow';
+  rowk.forEach(k=>{
+    const b=document.createElement('button'); b.className='key';
+    if(k==='enter'||k==='back'){b.classList.add('wide'); b.textContent = k==='enter'?'ENTER':'⌫';}
+    else b.textContent=k;
+    b.addEventListener('click',()=>press(k)); kr.appendChild(b); keyEls[k]=b;
+  });
+  kb.appendChild(kr);
+});
+
+function toast(msg,ms){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'), ms||1400); }
+
+function press(k){
+  if(gameOver) return;
+  if(k==='enter') return submit();
+  if(k==='back'){ if(curCol>0){curCol--; grid[curRow][curCol]=''; paint(curRow,curCol);} return; }
+  if(/^[a-z]$/.test(k) && curCol<WORD_LEN){ grid[curRow][curCol]=k; paint(curRow,curCol); curCol++; }
+}
+function paint(r,c){ const t=tiles[r][c]; t.textContent=grid[r][c];
+  t.classList.toggle('filled', grid[r][c]!==''); }
+
+function submit(){
+  if(curCol<WORD_LEN){ toast('Not enough letters'); shakeRow(); return; }
+  const guess=grid[curRow].join('');
+  if(!WORDS.has(guess)){ toast('Not in word list'); shakeRow(); return; }
+  const ans=ANSWER.toLowerCase();
+  // two-pass colouring (handles duplicate letters correctly)
+  const res=Array(WORD_LEN).fill('grey');
+  const counts={};
+  for(const ch of ans) counts[ch]=(counts[ch]||0)+1;
+  for(let i=0;i<WORD_LEN;i++){ if(guess[i]===ans[i]){res[i]='green'; counts[guess[i]]--;} }
+  for(let i=0;i<WORD_LEN;i++){ if(res[i]==='green')continue;
+    if(counts[guess[i]]>0){res[i]='yellow'; counts[guess[i]]--;} }
+  // reveal with flip animation
+  for(let i=0;i<WORD_LEN;i++){
+    setTimeout(()=>{ const t=tiles[curRow][i]; t.classList.add('reveal');
+      setTimeout(()=>{ t.classList.remove('filled'); t.classList.add(res[i]);
+        updateKey(guess[i],res[i]); }, 250);
+    }, i*250);
+  }
+  const won = res.every(x=>x==='green');
+  const rowNow=curRow;
+  setTimeout(()=>{
+    if(won){ gameOver=true; tiles[rowNow].forEach((t,i)=>setTimeout(()=>t.classList.add('win'),i*100));
+      const msgs=['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Phew!'];
+      setTimeout(()=>showEnd(true,msgs[rowNow]),700);
+    } else if(curRow>=MAX_ROWS-1){ gameOver=true; setTimeout(()=>showEnd(false),400); }
+    else { curRow++; curCol=0; }
+  }, WORD_LEN*250+120);
+}
+function updateKey(letter,state){
+  const rank={grey:0,yellow:1,green:2};
+  if(keyState[letter]!==undefined && rank[state]<=rank[keyState[letter]]) return;
+  keyState[letter]=state; const b=keyEls[letter];
+  if(b){ b.classList.remove('green','yellow','grey'); b.classList.add(state); }
+}
+function shakeRow(){ const row=board.children[curRow]; row.classList.add('shake');
+  setTimeout(()=>row.classList.remove('shake'),500); }
+
+function showEnd(won,msg){
+  const card=document.getElementById('card');
+  card.innerHTML = won
+    ? `<h2>${msg} 💚</h2><p>You found Mert's word in ${curRow+1}/${MAX_ROWS}!</p>
+       <div class="word">${ANSWER}</div><p style="font-size:20px;font-weight:800;color:var(--green);margin:14px 0 4px;">🎂 HAPPY BIRTHDAY HUBBY 🎂</p><p>I love you! ☕💚</p>
+       <button onclick="restart()">Play again</button>`
+    : `<h2>So close! 💛</h2><p>The word was:</p><div class="word">${ANSWER}</div>
+       <p>Give it another go, my love!</p><button onclick="restart()">Try again</button>`;
+  document.getElementById('modal').classList.add('show');
+}
+function restart(){
+  curRow=0; curCol=0; gameOver=false;
+  grid=Array.from({length:MAX_ROWS},()=>Array(WORD_LEN).fill(''));
+  for(const k in keyState) delete keyState[k];
+  tiles.forEach(r=>r.forEach(t=>{t.className='tile'; t.textContent='';}));
+  Object.values(keyEls).forEach(b=>b.classList.remove('green','yellow','grey'));
+  document.getElementById('modal').classList.remove('show');
+}
+window.restart=restart;
+
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('landing').classList.contains('hide')) return;
+  if(document.getElementById('modal').classList.contains('show')) return;
+  const k=e.key.toLowerCase();
+  if(k==='enter') press('enter');
+  else if(k==='backspace') press('back');
+  else if(/^[a-z]$/.test(k)) press(k);
+});
+</script>
+</body>
+</html>
